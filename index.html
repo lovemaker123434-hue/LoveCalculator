@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Soulmate Calculator</title>
+    <style>
+        :root {
+            --pink-primary: #ff4d94;
+            --pink-light: #ffdde1;
+            --pink-dark: #cc0052;
+        }
+
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%); 
+            height: 100vh; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            margin: 0;
+        }
+
+        .card { 
+            background: white; 
+            padding: 2.5rem; 
+            border-radius: 30px; 
+            box-shadow: 0 15px 35px rgba(255, 77, 148, 0.2); 
+            text-align: center; 
+            width: 360px;
+            border: 4px solid var(--pink-light);
+        }
+
+        h1 { 
+            color: var(--pink-primary); 
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        p.subtitle {
+            color: #888;
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 15px;
+        }
+
+        input { 
+            width: 85%; 
+            padding: 12px 15px; 
+            border: 2px solid var(--pink-light); 
+            border-radius: 15px; 
+            font-size: 1rem;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus {
+            border-color: var(--pink-primary);
+            box-shadow: 0 0 8px rgba(255, 77, 148, 0.2);
+        }
+
+        button { 
+            background: var(--pink-primary); 
+            color: white; 
+            border: none; 
+            padding: 15px 30px; 
+            border-radius: 50px; 
+            cursor: pointer; 
+            font-weight: bold; 
+            font-size: 1.1rem;
+            width: 100%;
+            margin-top: 10px;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: var(--pink-dark);
+        }
+
+        .heart-loader { 
+            display: none; 
+            font-size: 60px; 
+            animation: pulse 0.8s infinite; 
+            margin: 20px; 
+            color: var(--pink-primary);
+        }
+
+        #result-display {
+            display: none;
+            margin-top: 20px;
+        }
+
+        #score {
+            font-size: 4rem;
+            font-weight: bold;
+            color: var(--pink-primary);
+            margin: 0;
+        }
+
+        #status {
+            font-size: 1.2rem;
+            color: #555;
+            font-weight: 500;
+        }
+
+        @keyframes pulse { 
+            0% { transform: scale(1); } 
+            50% { transform: scale(1.15); } 
+            100% { transform: scale(1); } 
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h1>💖 Soulmate Calculator</h1>
+    <p class="subtitle">Discover your destiny in seconds</p>
+    
+    <div id="input-area">
+        <input type="text" id="name1" placeholder="Your Name">
+        <input type="text" id="name2" placeholder="Partner's Name">
+        <button id="calcBtn">Find Compatibility</button>
+    </div>
+
+    <div id="heart" class="heart-loader">❤️</div>
+    
+    <div id="result-display">
+        <p id="score"></p>
+        <p id="status"></p>
+        <button onclick="location.reload()" style="background:none; color: var(--pink-primary); border: 2px solid var(--pink-primary); margin-top: 20px;">Try Again</button>
+    </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+  import { getDatabase, ref, push } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+  // Configuration from your screenshot
+  const firebaseConfig = {
+    apiKey: "AIzaSyBDqyMyGUnJodn_PhTjONFxknnWBipJ9To",
+    authDomain: "love-calculator-269ab.firebaseapp.com",
+    databaseURL: "https://love-calculator-269ab-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "love-calculator-269ab",
+    storageBucket: "love-calculator-269ab.firebasestorage.app",
+    messagingSenderId: "804726245994",
+    appId: "1:804726245994:web:3ba88a6eb21313eaeb9813",
+    measurementId: "G-GF49QY3T5M"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const database = getDatabase(app);
+
+  function startSoulmateCalculation() {
+      const name1 = document.getElementById('name1').value.trim();
+      const name2 = document.getElementById('name2').value.trim();
+
+      if(!name1 || !name2) {
+          alert("Please enter both names!");
+          return;
+      }
+
+      // Logical Hash Calculation (Consistent for same names)
+      const combined = (name1 + name2).toLowerCase();
+      let hash = 0;
+      for (let i = 0; i < combined.length; i++) {
+          hash += combined.charCodeAt(i);
+      }
+      const finalPercentage = hash % 101;
+
+      // UI Swapping
+      document.getElementById('input-area').style.display = "none";
+      document.getElementById('heart').style.display = "block";
+
+      // Save Data to your Firebase
+      push(ref(database, 'soulmate_results'), {
+          person1: name1,
+          person2: name2,
+          percentage: finalPercentage,
+          date: new Date().toLocaleString()
+      });
+
+      // Show Result after 2 seconds
+      setTimeout(() => {
+          document.getElementById('heart').style.display = "none";
+          document.getElementById('result-display').style.display = "block";
+          document.getElementById('score').innerText = finalPercentage + "%";
+          
+          let message = "";
+          if(finalPercentage > 80) message = "Perfect Match! 💍";
+          else if(finalPercentage > 60) message = "Deep Connection! ✨";
+          else if(finalPercentage > 40) message = "Good Potential! 😊";
+          else message = "Friends for Life! 👋";
+          
+          document.getElementById('status').innerText = message;
+      }, 2000);
+  }
+
+  document.getElementById('calcBtn').addEventListener('click', startSoulmateCalculation);
+</script>
+
+</body>
+</html>
